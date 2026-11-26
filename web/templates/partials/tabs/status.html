@@ -80,7 +80,11 @@
                     <a href="#" @click.prevent="goToUsersTab()"
                         class="group inline-flex items-center gap-2 font-bold text-lg transition-colors hover:text-blue-600 hover:underline cursor-pointer"
                         :class="modeColor()"
-                        x-text="modeLabel()"></a>
+                        x-html="modeLabelHtml()"></a>
+                    <div x-show="global.mode === 'manual_unlock' && !isSchedulePending()"
+                        class="text-sm text-gray-900 mt-1">
+                        ⚠️ все ограничения сняты, экранное время не считается
+                    </div>
                 </div>
 
                 <div>

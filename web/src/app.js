@@ -85,6 +85,10 @@ document.addEventListener('alpine:init', () => {
 
         goToUsersTab() {
             this.switchTab('users');
+        },
+
+        goToScheduleTab() {
+            this.switchTab('schedule');
         }
     }));
 });

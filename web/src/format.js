@@ -40,11 +40,19 @@ export const FormatHelpers = () => ({
         const map = {
             no_user: '💤 Нет сессий',
             control_disabled: '🚫 Контроль выключен',
-            scheduled: '🤖 По расписанию',
+            scheduled: 'По расписанию',
             manual_lock: '🔒 Ручная блокировка',
             manual_unlock: '🔓 Ручная разблокировка',
         };
         return map[this.global.mode] || '👤 Ручной';
+    },
+
+    modeLabelHtml() {
+        // Для режима «По расписанию» — добавляем кликабельный календарик
+        if (this.global.mode === 'scheduled') {
+            return 'По расписанию <a href="#" @click.prevent="goToScheduleTab()" class="underline hover:text-blue-600 transition-colors">📅</a>';
+        }
+        return this.modeLabel();
     },
 
     // Ручной режим, поставленный системой (ежедневное подтверждение не получено)
