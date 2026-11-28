@@ -1,3 +1,21 @@
 @import "tailwindcss";
 
 /* Ваши кастомные стили (если есть) */
+
+/* Спрятать стрелки (spinners) у полей number/time (Chrome/Edge/Safari) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox: убрать стрелки number */
+input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+/* Поля type=time: скрыть нативный индикатор календаря (Chrome/Edge) */
+input[type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+}

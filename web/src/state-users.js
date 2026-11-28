@@ -69,6 +69,8 @@ export const UsersState = () => ({
                     day_of_week: day.day_of_week,
                     start_time: day.start_time,
                     end_time: day.end_time,
+                    start_min: this.timeToMins(day.start_time),
+                    end_min: this.timeToMins(day.end_time),
                     limit_min: Math.floor(day.limit_sec / 60),
                     internet_limit_min: Math.floor(day.internet_limit_sec / 60)
                 }));

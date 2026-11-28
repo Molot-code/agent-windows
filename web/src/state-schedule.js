@@ -30,6 +30,26 @@ export const ScheduleState = () => ({
         this.today.end_time = this.minsToTime(this.today.end_min);
         this.saveToday();
     },
+
+    /* === Слайдеры окна времени «Расписание на неделю» === */
+    onDailyTimeRangeChanged() {
+        if (this.dailySchedule.start_min > this.dailySchedule.end_min) this.dailySchedule.start_min = this.dailySchedule.end_min;
+        if (this.dailySchedule.end_min < this.dailySchedule.start_min) this.dailySchedule.end_min = this.dailySchedule.start_min;
+        this.dailySchedule.start_time = this.minsToTime(this.dailySchedule.start_min);
+        this.dailySchedule.end_time = this.minsToTime(this.dailySchedule.end_min);
+        this.applyDailyToAll();
+        this.saveWeekSchedule();
+    },
+
+    onDayTimeRangeChanged(idx) {
+        const day = this.weekDays[idx];
+        if (!day) return;
+        if (day.start_min > day.end_min) day.start_min = day.end_min;
+        if (day.end_min < day.start_min) day.end_min = day.start_min;
+        day.start_time = this.minsToTime(day.start_min);
+        day.end_time = this.minsToTime(day.end_min);
+        this.saveWeekSchedule();
+    },
     _prevTodayLimitMin: null,
     _prevDailyLimitMin: null,
     _prevDayLimitMin: {},
@@ -53,6 +73,8 @@ export const ScheduleState = () => ({
         this.dailySchedule = {
             start_time: d.start_time,
             end_time: d.end_time,
+            start_min: d.start_min,
+            end_min: d.end_min,
             limit_min: d.limit_min,
             internet_limit_min: d.internet_limit_min,
         };
@@ -63,6 +85,8 @@ export const ScheduleState = () => ({
         this.weekDays.forEach(day => {
             day.start_time = d.start_time;
             day.end_time = d.end_time;
+            day.start_min = d.start_min;
+            day.end_min = d.end_min;
             day.limit_min = d.limit_min;
             day.internet_limit_min = d.internet_limit_min;
         });
