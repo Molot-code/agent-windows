@@ -49,6 +49,8 @@ export const UsersState = () => ({
                 manual_until: todayData.manual_until || '',
                 start_time: todayData.start_time || '08:00',
                 end_time: todayData.end_time || '20:00',
+                start_min: this.timeToMins(todayData.start_time || '08:00'),
+                end_min: this.timeToMins(todayData.end_time || '20:00'),
                 limit_min: Math.floor((todayData.limit_sec ?? 7200) / 60),
                 internet_limit_min: Math.floor((todayData.internet_limit_sec ?? 7200) / 60),
                 extra_min: todayData.extra_time_min || 0,

@@ -262,39 +262,7 @@
                     <span x-show="savingToday" class="text-xs text-gray-400">⏳ Сохранение…</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
-                    <div class="bg-blue-50 p-3 rounded">
-                        <div class="text-xs text-gray-600">Экранное время</div>
-                        <div class="font-bold text-blue-700">
-                            <span x-text="formatMinutes(today.screen_time)"></span>
-                            <span class="text-blue-400 font-normal"> / </span>
-                            <span x-text="formatMinutes((today.limit_min + today.extra_min) * 60)"></span>
-                        </div>
-                    </div>
-                    <div class="bg-green-50 p-3 rounded">
-                        <div class="text-xs text-gray-600">Интернет</div>
-                        <div class="font-bold text-green-700">
-                            <span x-text="formatMinutes(today.internet_time)"></span>
-                            <span class="text-green-400 font-normal"> / </span>
-                            <span x-text="formatMinutes((today.internet_limit_min + today.internet_extra_min) * 60)"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 mb-3">
-                    <div>
-                        <label class="block text-xs text-gray-600 mb-1">Начало (С:)</label>
-                        <input type="time" x-model="today.start_time"
-                            @change="saveToday()"
-                            class="w-full p-2 border rounded">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-600 mb-1">Конец (До:)</label>
-                        <input type="time" x-model="today.end_time"
-                            @change="saveToday()"
-                            class="w-full p-2 border rounded">
-                    </div>
-                </div>
+                {{ time_range_slider.time_range_slider('today.start_min', 'today.end_min', 'Допустимый временной интервал', '🕒', 'green', 'onTodayStartMinChanged()') }}
 
                 <div class="grid grid-cols-2 gap-3 mb-3">
                     <div>

@@ -2,6 +2,34 @@ import { apiGet, apiPost } from './api.js';
 
 export const ScheduleState = () => ({
     sameSchedule: true,
+
+    /* === Вспомогательные: минуты <-> HH:MM (для time_range_slider) === */
+    timeToMins(str) {
+        if (!str) return 0;
+        let [h, m] = str.split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+    },
+
+    minsToTime(m) {
+        m = Math.max(0, Math.min(1440, parseInt(m) || 0));
+        if (m === 1440) return '24:00';
+        let h = Math.floor(m / 60).toString().padStart(2, '0');
+        let min = (m % 60).toString().padStart(2, '0');
+        return `${h}:${min}`;
+    },
+
+    /* === Слайдер окна времени «Сегодня» (today.start_min / today.end_min) === */
+    onTodayStartMinChanged() {
+        if (this.today.start_min > this.today.end_min) this.today.start_min = this.today.end_min;
+        this.today.start_time = this.minsToTime(this.today.start_min);
+        this.saveToday();
+    },
+
+    onTodayEndMinChanged() {
+        if (this.today.end_min < this.today.start_min) this.today.end_min = this.today.start_min;
+        this.today.end_time = this.minsToTime(this.today.end_min);
+        this.saveToday();
+    },
     _prevTodayLimitMin: null,
     _prevDailyLimitMin: null,
     _prevDayLimitMin: {},

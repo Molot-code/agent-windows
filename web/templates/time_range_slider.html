@@ -1,0 +1,144 @@
+{# partials/time_range_slider.html #}
+{% macro time_range_slider(start_model, end_model, label, icon="🕒", accent="blue", on_change="") %}
+{#
+  start_model: переменная Alpine для начала в минутах (0..1440, например "schedule.start_min")
+  end_model:   переменная Alpine для конца в минутах (0..1440, например "schedule.end_min")
+  label:       заголовок карточки ("Разрешенное время")
+  icon:        эмодзи
+  accent:      "blue" | "green" | "indigo"
+  on_change:   JS-выражение при изменении (например "saveSchedule()")
+#}
+
+{%- if accent == "green" -%}
+    {%- set border_l = "border-l-green-500" -%}
+    {%- set bar_bg = "bg-green-500" -%}
+    {%- set thumb_ring = "focus:ring-green-500/30 focus:border-green-500" -%}
+    {%- set text_accent = "text-green-700 bg-green-50 border-green-200" -%}
+{%- elif accent == "indigo" -%}
+    {%- set border_l = "border-l-indigo-500" -%}
+    {%- set bar_bg = "bg-indigo-500" -%}
+    {%- set thumb_ring = "focus:ring-indigo-500/30 focus:border-indigo-500" -%}
+    {%- set text_accent = "text-indigo-700 bg-indigo-50 border-indigo-200" -%}
+{%- else -%}
+    {%- set border_l = "border-l-blue-500" -%}
+    {%- set bar_bg = "bg-blue-500" -%}
+    {%- set thumb_ring = "focus:ring-blue-500/30 focus:border-blue-500" -%}
+    {%- set text_accent = "text-blue-700 bg-blue-50 border-blue-200" -%}
+{%- endif -%}
+
+<div x-data="{
+        minLimit: 0,
+        maxLimit: 1440,
+        step: 15,
+        
+        /* Перевод минут (0..1440) в строку HH:MM */
+        minsToTime(m) {
+            m = Math.max(0, Math.min(1440, parseInt(m) || 0));
+            if (m === 1440) return '24:00';
+            let h = Math.floor(m / 60).toString().padStart(2, '0');
+            let min = (m % 60).toString().padStart(2, '0');
+            return `${h}:${min}`;
+        },
+        
+        /* Перевод строки HH:MM в минуты */
+        timeToMins(str) {
+            if (!str) return 0;
+            if (str === '24:00' || str === '00:00' && false) return 1440;
+            let [h, m] = str.split(':').map(Number);
+            return (h * 60) + (m || 0);
+        },
+
+        /* Расчет длительности интервала */
+        durationText() {
+            let diff = Math.max(0, {{ end_model }} - {{ start_model }});
+            let h = Math.floor(diff / 60);
+            let m = diff % 60;
+            if (h === 0) return `${m} мин`;
+            if (m === 0) return `${h} ч`;
+            return `${h} ч ${m} мин`;
+        }
+     }"
+     class="relative">
+
+    {# Шапка: название и длительность #}
+    <div class="flex items-center justify-between mb-3">
+        <div class="text-sm text-gray-700">
+            {%- if icon %}{{ icon }} {% endif -%}{{ label }}
+        </div>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-md border {{ text_accent }} tabular-nums"
+              x-text="durationText()">
+        </span>
+    </div>
+
+    {# Поля точного ввода времени #}
+    <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-1.5 flex-1">
+            <span class="text-xs text-gray-400">С</span>
+            <input type="time"
+                   step="60"
+                   :value="minsToTime({{ start_model }})"
+                   @change="
+                       let v = timeToMins($event.target.value);
+                       {{ start_model }} = Math.min(v, {{ end_model }});
+                       $event.target.value = minsToTime({{ start_model }});
+                       {{ on_change }}
+                   "
+                   class="w-full px-2.5 py-1.5 text-sm font-semibold text-gray-800 bg-gray-50 border border-gray-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 {{ thumb_ring }}">
+        </div>
+
+        <span class="text-gray-300 font-bold">—</span>
+
+        <div class="flex items-center gap-1.5 flex-1">
+            <span class="text-xs text-gray-400">До</span>
+            <input type="time"
+                   step="60"
+                   :value="{{ end_model }} === 1440 ? '23:59' : minsToTime({{ end_model }})"
+                   @change="
+                       let v = $event.target.value === '23:59' ? 1440 : timeToMins($event.target.value);
+                       {{ end_model }} = Math.max(v, {{ start_model }});
+                       {{ on_change }}
+                   "
+                   class="w-full px-2.5 py-1.5 text-sm font-semibold text-gray-800 bg-gray-50 border border-gray-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 {{ thumb_ring }}">
+        </div>
+    </div>
+
+    {# Dual Range Slider (шаг 15 мин) #}
+    <div class="relative h-6 flex items-center select-none">
+        
+        {# Серая подложка всей шкалы #}
+        <div class="absolute w-full h-2 bg-gray-200 rounded-full"></div>
+
+        {# Цветная полоса активного диапазона #}
+        <div class="absolute h-2 {{ bar_bg }} rounded-full pointer-events-none"
+             :style="`left: ${( {{ start_model }} / 1440 ) * 100}%; right: ${100 - ( {{ end_model }} / 1440 ) * 100}%`">
+        </div>
+
+        {# Левый ползунок (Начало) #}
+        <input type="range"
+               min="0" max="1440" step="15"
+               x-model.number="{{ start_model }}"
+               @input="if ({{ start_model }} > {{ end_model }}) {{ start_model }} = {{ end_model }}"
+               @change="{{ on_change }}"
+               aria-label="Время начала"
+               class="dual-range-thumb absolute w-full appearance-none bg-transparent pointer-events-none z-20">
+
+        {# Правый ползунок (Конец) #}
+        <input type="range"
+               min="0" max="1440" step="15"
+               x-model.number="{{ end_model }}"
+               @input="if ({{ end_model }} < {{ start_model }}) {{ end_model }} = {{ start_model }}"
+               @change="{{ on_change }}"
+               aria-label="Время окончания"
+               class="dual-range-thumb absolute w-full appearance-none bg-transparent pointer-events-none z-30">
+    </div>
+
+    {# Шкала меток времени снизу #}
+    <div class="flex justify-between mt-1 text-[11px] text-gray-400 tabular-nums">
+        <span>00:00</span>
+        <span>06:00</span>
+        <span>12:00</span>
+        <span>18:00</span>
+        <span>24:00</span>
+    </div>
+</div>
+{% endmacro %}
