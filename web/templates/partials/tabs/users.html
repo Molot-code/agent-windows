@@ -172,7 +172,7 @@
                         </template>
                     </div>
 
-                    <div class="flex h-16 sm:h-20 rounded overflow-hidden border border-gray-200">
+                    <div class="flex h-12 sm:h-14 rounded overflow-hidden border border-gray-200">
                         <template x-for="seg in activitySegments" :key="seg.id || (seg.start + '-' + seg.end)">
                             <div class="relative group"
                                 :style="`flex-grow: ${seg.end - seg.start}; flex-basis: 0%;`"
