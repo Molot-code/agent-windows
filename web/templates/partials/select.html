@@ -1,0 +1,104 @@
+{# partials/select.html #}
+{% macro custom_select(model, options, label, icon="", accent="blue", on_change="", label_key="") %}
+{#
+  model:     имя переменной в Alpine (например, "selectedUser" или "activeToday.user")
+  options:   имя массива в Alpine (например, "users")
+  label:     заголовок (например, "Пользователь")
+  icon:      эмодзи или пустая строка ("👤")
+  accent:    "blue" | "green" | "indigo" (цвет левой рамки и подсветки)
+  on_change: JS-выражение при выборе (например, "loadUserData()")
+  label_key: имя поля-подписи, если options — массив объектов (например, "username");
+             пустая строка — элементы считаются строками
+#}
+
+{%- if accent == "green" -%}
+    {%- set border_l = "border-l-green-500" -%}
+    {%- set ring_focus = "focus:ring-green-500/20 focus:border-green-500" -%}
+    {%- set item_active = "bg-green-50 text-green-700 font-semibold" -%}
+    {%- set icon_active = "text-green-600" -%}
+{%- elif accent == "indigo" -%}
+    {%- set border_l = "border-l-indigo-500" -%}
+    {%- set ring_focus = "focus:ring-indigo-500/20 focus:border-indigo-500" -%}
+    {%- set item_active = "bg-indigo-50 text-indigo-700 font-semibold" -%}
+    {%- set icon_active = "text-indigo-600" -%}
+{%- else -%}
+    {%- set border_l = "border-l-blue-500" -%}
+    {%- set ring_focus = "focus:ring-blue-500/20 focus:border-blue-500" -%}
+    {%- set item_active = "bg-blue-50 text-blue-700 font-semibold" -%}
+    {%- set icon_active = "text-blue-600" -%}
+{%- endif -%}
+
+{%- if label_key -%}
+    {%- set item_key = "opt." + label_key -%}
+    {%- set item_id = "opt.sid" -%}
+    {%- set item_assign = model + " = opt.sid" -%}
+    {%- set item_compare = model + " === opt.sid" -%}
+    {%- set model_display = model + " && " + options + ".find(o => o.sid === " + model + ")?." + label_key -%}
+{%- else -%}
+    {%- set item_key = "opt" -%}
+    {%- set item_id = "opt" -%}
+    {%- set item_assign = model + " = opt" -%}
+    {%- set item_compare = model + " === opt" -%}
+    {%- set model_display = model -%}
+{%- endif -%}
+
+<div x-data="{ open: false }"
+     @keydown.escape.window="open = false">
+
+    {# Шапка карточки (можно расширять слотами или оставить чистой) #}
+    {%- if label -%}
+    <div class="flex items-center justify-between mb-2">
+        <div class="text-sm font-semibold text-gray-700">
+            {%- if icon %}{{ icon }} {% endif -%}{{ label }}:
+        </div>
+    </div>
+    {%- endif -%}
+
+    {# Контейнер дропдауна #}
+    <div class="relative">
+        <button type="button"
+                @click="open = !open"
+                @click.outside="open = false"
+                class="flex items-center justify-between w-full px-3.5 py-2 text-sm text-gray-800 bg-gray-50/70 hover:bg-gray-50 border border-gray-200 rounded-lg transition-all focus:outline-none focus:ring-2 {{ ring_focus }}">
+
+            <span class="font-medium truncate"
+                  x-text="{{ model_display }} || 'Выберите...'"></span>
+
+            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2"
+                 :class="{ 'rotate-180 {{ icon_active }}': open }"
+                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
+
+        {# Выпадающий список #}
+        <div x-show="open"
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+             x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+             style="display: none;"
+             class="absolute z-30 w-full mt-1.5 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
+
+            <ul class="p-1 max-h-60 overflow-auto text-sm text-gray-700 space-y-0.5">
+                <template x-for="opt in {{ options }}" :key="{{ item_id }}">
+                    <li @click="{{ item_assign }}; open = false; {{ on_change }}"
+                        class="flex items-center justify-between px-3 py-2 rounded-md cursor-pointer transition-colors"
+                        :class="{{ item_compare }} ? '{{ item_active }}' : 'hover:bg-gray-100'">
+
+                        <span class="truncate" x-text="{{ item_key }}"></span>
+
+                        <svg x-show="{{ item_compare }}"
+                             class="w-4 h-4 {{ icon_active }} shrink-0"
+                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endmacro %}

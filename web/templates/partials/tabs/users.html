@@ -26,12 +26,7 @@
             </div>
         </div>
 
-        <select x-model="selectedUser" @change="loadUserData()" class="w-full p-3 border rounded">
-            <option value="" disabled>Выберите пользователя...</option>
-            <template x-for="user in users" :key="user.sid">
-                <option :value="user.sid" x-text="user.username"></option>
-            </template>
-        </select>
+        {{ custom_select.custom_select('selectedUser', 'users', '', '', 'blue', 'loadUserData()', 'username') }}
 
         <div x-show="selectedUser && !users.find(u => u.sid === selectedUser)?.is_control_enabled" class="mt-4">
             <button @click="enableControlForSelectedUser()"
@@ -262,12 +257,8 @@
 
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-base sm:text-lg md:text-xl font-bold text-gray-800">
-                        📅 Сегодня (переопределение)
+                        📅 Расписание и лимиты на сегодня
                     </h2>
-                    <div class="flex items-center gap-1">
-                        <span class="text-sm text-gray-500">ℹ️</span>
-                        <span class="text-sm text-gray-600">Корректировка расписания и лимитов текущего дня</span>
-                    </div>
                     <span x-show="savingToday" class="text-xs text-gray-400">⏳ Сохранение…</span>
                 </div>
 
