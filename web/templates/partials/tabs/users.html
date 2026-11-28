@@ -269,20 +269,21 @@
                         <label class="block text-xs text-gray-600 mb-1">Лимит экрана (мин)</label>
                         <input type="number" x-model.number="today.limit_min" min="0" max="1440"
                             @change="onTodayScreenLimitChanged()"
-                            class="w-full p-2 border rounded">
+                            class="w-full px-3 py-1.5 text-[15px] font-semibold text-gray-800 bg-gray-50/70 border border-gray-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     </div>
                     <div>
                         <label class="block text-xs text-gray-600 mb-1">Лимит интернета (мин)</label>
                         <input type="number" x-model.number="today.internet_limit_min" min="0"
                             @change="onTodayInternetLimitChanged()"
-                            class="w-full p-2 border rounded">
+                            class="w-full px-3 py-1.5 text-[15px] font-semibold text-gray-800 bg-gray-50/70 border border-gray-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-gray-600 mb-1">Поправка экрана (мин)</label>
-                        <input type="number" x-model.number="today.extra_min" class="w-full p-2 border rounded"
+                        <input type="number" x-model.number="today.extra_min"
+                            class="w-full px-3 py-1.5 text-[15px] font-semibold text-gray-800 bg-gray-50/70 border border-gray-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             @change="onTodayExtraChanged()"
                             placeholder="0">
                         <p class="text-xs text-gray-400 mt-1">Отрицательное — урезать, положительное — добавить</p>
@@ -290,7 +291,7 @@
                     <div>
                         <label class="block text-xs text-gray-600 mb-1">Поправка интернета (мин)</label>
                         <input type="number" x-model.number="today.internet_extra_min"
-                            class="w-full p-2 border rounded"
+                            class="w-full px-3 py-1.5 text-[15px] font-semibold text-gray-800 bg-gray-50/70 border border-gray-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                             @change="onTodayInternetExtraChanged()"
                             placeholder="0">
                     </div>
