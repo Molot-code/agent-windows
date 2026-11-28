@@ -52,7 +52,7 @@
             {# ===== Блок «Активность» ===== #}
             <div class="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-purple-500">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-base sm:text-lg md:text-xl font-bold text-gray-800">
+                    <h2 class="text-sm sm:text-base md:text-lg font-bold text-gray-800">
                         📈 Активность за <span x-text="activityDateHeader()"></span>
                         <span class="font-semibold text-green-600"
                             x-text="' ' + formatMinutes(dailyUsage.screen_time_sec)"></span>
@@ -256,7 +256,7 @@
                 </div>
 
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-base sm:text-lg md:text-xl font-bold text-gray-800">
+                    <h2 class="text-sm sm:text-base md:text-lg font-bold text-gray-800">
                         📅 Расписание и лимиты на сегодня
                     </h2>
                     <span x-show="savingToday" class="text-xs text-gray-400">⏳ Сохранение…</span>
@@ -332,7 +332,7 @@
             {# ===== Расписание на неделю ===== #}
             <div class="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-orange-500">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-base sm:text-lg md:text-xl font-bold text-gray-800">
+                    <h2 class="text-sm sm:text-base md:text-lg font-bold text-gray-800">
                         📆 Расписание на неделю
                     </h2>
                     <span x-show="savingSchedule" class="text-xs text-gray-400">⏳ Сохранение…</span>
