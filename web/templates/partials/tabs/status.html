@@ -1,5 +1,4 @@
 {% import "partials/progress_block.html" as progress %}
-{% import "partials/extra_slider.html" as extra_slider %}
 
 {% macro status() %}
 <div x-show="tab === 'status'" class="space-y-4" x-transition>
@@ -77,7 +76,7 @@
 
                 <div>
                     <span class="text-gray-500 dark:text-gray-400 block text-xs uppercase">Режим работы</span>
-                    <a href="#" @click.prevent="goToUsersTab()"
+                    <a href="#" @click.prevent="goToScheduleForActiveUser()"
                         class="group inline-flex items-center gap-2 font-bold text-lg transition-colors hover:text-blue-600 dark:hover:text-blue-400 hover:underline cursor-pointer"
                         :class="modeColor()"
                         x-html="modeLabelHtml()"></a>
@@ -118,7 +117,7 @@
         <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-6">
             {# 🔵/🟢 Вернуться в режим расписания (первый, слева) #}
             <button x-show="global.mode === 'manual_lock' || global.mode === 'manual_unlock'"
-                    @click="manualAction('auto', '')"
+                    @click="manualAction('auto', ''); goToScheduleForActiveUser()"
                     :class="isSchedulePending() ? 'bg-green-500 hover:bg-green-600' : 'bg-blue-400 hover:bg-blue-500'"
                     class="flex-[1.5] text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg font-bold shadow-lg transition transform active:scale-95 text-sm sm:text-base"
                     x-text="returnToScheduleLabel()"></button>
@@ -243,12 +242,6 @@
                     ⚠️ Блокировка интернета работает только при включённом брандмауэре Windows
                 </p>
             </div>
-        </div>
-
-        {# Слайдеры поправки #}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {{ extra_slider.extra_slider("screen", "Экранное время", "🖥️") }}
-            {{ extra_slider.extra_slider("internet", "Интернет", "🌐") }}
         </div>
     </div>
 </div>

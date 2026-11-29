@@ -20,14 +20,17 @@
             ⬇️
         </div>
     </div>
-    {{ header.header() }}
+    {# Шапка + вкладки (sticky при скролле) #}
+    <div class="sticky top-0 z-20 bg-gray-50 dark:bg-gray-950 pb-4">
+        {{ header.header() }}
 
-    {# Вкладки #}
-    <div class="flex mb-6 border-b dark:border-gray-700 bg-white dark:bg-gray-900 rounded-t-lg overflow-hidden">
+        {# Вкладки #}
+        <div class="flex border-b dark:border-gray-700 bg-white dark:bg-gray-900 rounded-t-lg overflow-hidden">
         {{ header.tab_button("status", "Статус", "📊") }}
         {{ header.tab_button("users", "Пользователи", "👥") }}
         {{ header.tab_button("global", "Настройки", "⚙️") }}
         {{ header.tab_button("logs", "Логи", "📜") }}
+        </div>
     </div>
 
     {{ tab_status.status() }}

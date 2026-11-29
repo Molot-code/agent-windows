@@ -62,6 +62,31 @@ document.addEventListener('alpine:init', () => {
             }
 
             this.initResumeListeners(); // один раз: poll + триггеры просыпания WebView
+            this.initSliderHideObserver(); // прячет ползунки под sticky-шапкой (мобильные WebView)
+        },
+
+        // На мобильных WebView нативные <input type="range"> рендерятся поверх CSS-элементов,
+        // и z-index их не «запирает». Поэтому прячем ползунки, когда они уходят под sticky-шапку.
+        initSliderHideObserver() {
+            const sticky = document.querySelector('.sticky.top-0');
+            if (!sticky) return;
+            const sliders = document.querySelectorAll('.dual-range-thumb');
+            if (!sliders.length) return;
+
+            const update = () => {
+                const stickyBottom = sticky.getBoundingClientRect().bottom;
+                sliders.forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    // Прячем, если верх ползунка ушёл под нижний край sticky-шапки
+                    const hidden = r.top < stickyBottom && r.bottom > 0;
+                    el.style.visibility = hidden ? 'hidden' : '';
+                });
+            };
+
+            window.addEventListener('scroll', update, { passive: true });
+            window.addEventListener('resize', update);
+            // Первый прогон после отрисовки
+            requestAnimationFrame(update);
         },
 
         showStatus(msg) {
@@ -72,6 +97,10 @@ document.addEventListener('alpine:init', () => {
         switchTab(newTab) {
             this.tab = newTab;
             localStorage.setItem('activeTab', newTab);
+
+            // На мобильных WebView позиция скролла «запоминается» между вкладками —
+            // сбрасываем её при переключении, чтобы новая вкладка открывалась сверху.
+            window.scrollTo(0, 0);
 
             if (newTab === 'users' && this.selectedUser) {
                 this.loadUserData();
@@ -92,6 +121,23 @@ document.addEventListener('alpine:init', () => {
 
         goToScheduleTab() {
             this.switchTab('schedule');
-        }
+        },
+
+        // Переход к расписанию активного пользователя с якорем на блок «Расписание и лимиты на сегодня».
+        // Вызывается из вкладки Статус (ссылка «Режим работы» и кнопка «По расписанию»).
+        goToScheduleForActiveUser() {
+            const user = this.users.find(u => u.username === this.global.current_user);
+            if (user && user.sid !== this.selectedUser) {
+                this.selectedUser = user.sid;
+            }
+            this.switchTab('users');
+            // Дожидаемся, пока x-if отрисует блоки, затем скроллим к якорю.
+            // requestAnimationFrame может сработать раньше, чем Alpine обновит DOM,
+            // поэтому используем setTimeout с запасом.
+            setTimeout(() => {
+                const el = document.getElementById('schedule-anchor');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        },
     }));
 });

@@ -8,21 +8,6 @@ export const ExtraState = () => ({
         this.extraSnapshot.internet = this.activeToday.internet_extra_min || 0;
     },
 
-    previewExtra(kind, value) {
-        const v = Number(value) || 0;
-        if (kind === 'screen') {
-            this.activeToday.extra_min = v;
-            // Односторонняя зависимость: если поправки были равны,
-            // интернет следует за экраном (экран за интернетом — нет)
-            if (this.extraSnapshot.screen === this.extraSnapshot.internet &&
-                this.extraSnapshot.screen !== v) {
-                this.activeToday.internet_extra_min = v;
-            }
-        } else {
-            this.activeToday.internet_extra_min = v;
-        }
-    },
-
     async commitExtra(kind) {
         const current = kind === 'screen' ? this.activeToday.extra_min : this.activeToday.internet_extra_min;
         const previous = this.extraSnapshot[kind] || 0;
@@ -52,8 +37,18 @@ export const ExtraState = () => ({
 
     async nudgeExtra(kind, step) {
         const current = kind === 'screen' ? this.activeToday.extra_min : this.activeToday.internet_extra_min;
-        const next = Math.max(-60, Math.min(60, current + step));
-        this.previewExtra(kind, next);
+        const next = Math.max(-240, Math.min(240, current + step));
+        if (kind === 'screen') {
+            this.activeToday.extra_min = next;
+            // Односторонняя зависимость: если поправки были равны,
+            // интернет следует за экраном (экран за интернетом — нет)
+            if (this.extraSnapshot.screen === this.extraSnapshot.internet &&
+                this.extraSnapshot.screen !== next) {
+                this.activeToday.internet_extra_min = next;
+            }
+        } else {
+            this.activeToday.internet_extra_min = next;
+        }
         await this.commitExtra(kind);
     },
 
@@ -77,10 +72,5 @@ export const ExtraState = () => ({
         } catch (e) {
             this.showStatus('❌ ' + e.message);
         }
-    },
-
-    async resetExtraTime(kind) {
-        this.previewExtra(kind, 0);
-        await this.commitExtra(kind);
     },
 });

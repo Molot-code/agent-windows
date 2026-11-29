@@ -17,8 +17,8 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.12.5",
-    "@tauri-apps/cli": "^2.12.5"
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/cli": "^2.12.6"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

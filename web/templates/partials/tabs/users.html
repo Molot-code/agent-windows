@@ -2,19 +2,12 @@
 {% macro users() %}
 <div x-show="tab === 'users'" class="space-y-4" x-transition>
 
-    {# Карточка выбора пользователя #}
-    <div class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-blue-500">
+    {# Карточка выбора пользователя (sticky под шапкой с вкладками) #}
+    <div class="sticky top-[116px] sm:top-[128px] z-10 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-blue-500">
         <div class="flex items-center justify-between mb-3">
             <label class="block text-sm font-medium">👤 Пользователь:</label>
 
             <div class="flex items-center gap-3">
-                <button @click="loadUserData()" :disabled="loadingUserData"
-                    class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 flex items-center gap-1 disabled:opacity-50"
-                    title="Обновить данные пользователя">
-                    <span x-show="!loadingUserData">🔄 Обновить</span>
-                    <span x-show="loadingUserData">⏳ Загрузка...</span>
-                </button>
-
                 <label class="inline-flex items-center cursor-pointer"
                     x-show="selectedUser && users.find(u => u.sid === selectedUser)?.is_control_enabled">
                     <input type="checkbox" class="sr-only peer"
@@ -232,11 +225,11 @@
             </div>
 
             {# ===== Блок «Сегодня» ===== #}
-            <div class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-green-500">
+            <div id="schedule-anchor" class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-green-500 scroll-mt-4">
                 {# Возврат в режим расписания (если у пользователя активен ручной режим) #}
                 <div x-show="selectedUser && today.mode && (today.mode.startsWith('manual') || today.mode === 'not_accepted')"
                     :class="isSchedulePending() ? 'mb-4 p-3 bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-800 rounded' : 'mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded'">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                         <span class="text-sm" :class="isSchedulePending() ? 'text-orange-700 dark:text-orange-300' : 'text-yellow-700 dark:text-yellow-300'">
                             <template x-if="isSchedulePending()">
                                 <span>⏳ <b>Требуется утвердить расписание</b>.</span>
@@ -263,7 +256,7 @@
                 </div>
 
                 {{ time_range_slider.time_range_slider('today.start_min', 'today.end_min', 'Допустимый временной интервал', '🕒', 'green', 'onTodayStartMinChanged()') }}
-
+                <div class="border-t border-gray-200 dark:border-gray-700 my-3"></div>
                 <div class="grid grid-cols-2 gap-3 mb-3">
                     <div>
                         <label class="block text-xs text-gray-600 dark:text-gray-300 mb-1">Лимит экрана (мин)</label>
