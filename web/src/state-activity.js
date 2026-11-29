@@ -420,7 +420,7 @@ export const ActivityState = () => ({
     },
     // Превращает состояние в CSS-класс для фона
     getSegmentColor(seg) {
-        if (!seg.state) return 'bg-gray-200'; // "Нет данных" (пустая строка)
+        if (!seg.state) return 'bg-gray-200 dark:bg-gray-800'; // "Нет данных" (пустая строка)
         return this._getCssClass(seg.state);
     },
 

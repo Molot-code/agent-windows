@@ -1,21 +1,68 @@
 @import "tailwindcss";
+@source "../templates";
 
-/* Ваши кастомные стили (если есть) */
+/* Тёмная тема по классу .dark на <html> (ставит state-theme.js / base.html).
+   Важно: без этой директивы Tailwind v4 по умолчанию привязывает dark:* к
+   prefers-color-scheme, и наш тумблер не сработает. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Спрятать стрелки (spinners) у полей number/time (Chrome/Edge/Safari) */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+@theme {
+    --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-/* Firefox: убрать стрелки number */
-input[type="number"] {
-    appearance: textfield;
-    -moz-appearance: textfield;
+/* color-scheme — для нативных контролов (time/number/checkbox/select) и скроллбаров */
+:root {
+    color-scheme: light;
+}
+.dark {
+    color-scheme: dark;
 }
 
-/* Поля type=time: скрыть нативный индикатор календаря (Chrome/Edge) */
-input[type="time"]::-webkit-calendar-picker-indicator {
-    display: none;
+/* Плавное переключение темы: все цвета перетекают за 200мс вместо резкого "мигания" */
+*,
+*::before,
+*::after {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        fill 0.2s ease,
+        stroke 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Тонкий скроллбар (как в Chrome и пинке?) */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #9ca3af;
+    border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #4b5563;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+
+/* Псевдоэлемент dual-range: браузер не наследует pointer-events, поэтому задаём явно */
+.dual-range-thumb::-webkit-slider-thumb {
+    background: #ffffff;
+}
+.dual-range-thumb::-moz-range-thumb {
+    background: #ffffff;
+}
+.dark .dual-range-thumb::-webkit-slider-thumb {
+    background: #1f2937;
+}
+.dark .dual-range-thumb::-moz-range-thumb {
+    background: #1f2937;
 }
