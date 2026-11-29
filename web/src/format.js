@@ -31,7 +31,7 @@ export const FormatHelpers = () => ({
         return 'bg-green-500';
     },
 
-    extraColor(v) { return v > 0 ? 'text-green-600' : v < 0 ? 'text-red-600' : 'text-gray-500'; },
+    extraColor(v) { return v > 0 ? 'text-green-600 dark:text-green-400' : v < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'; },
     extraText(v) { return (v > 0 ? '+' : '') + v + ' мин'; },
 
     modeLabel() {
@@ -73,12 +73,12 @@ export const FormatHelpers = () => ({
 
     modeColor() {
         const map = {
-            control_disabled: 'text-gray-600',
-            scheduled: 'text-green-600',
-            manual_lock: 'text-red-600',
-            manual_unlock: 'text-yellow-600',
+            control_disabled: 'text-gray-600 dark:text-gray-300',
+            scheduled: 'text-green-600 dark:text-green-400',
+            manual_lock: 'text-red-600 dark:text-red-400',
+            manual_unlock: 'text-yellow-600 dark:text-yellow-400',
         };
-        return map[this.global.mode] || 'text-blue-600';
+        return map[this.global.mode] || 'text-blue-600 dark:text-blue-400';
     },
 
     stateLabel() {
@@ -91,12 +91,12 @@ export const FormatHelpers = () => ({
     },
 
     stateColor() {
-        if (this.global.mode === 'no_user') return 'text-gray-400';
-        if (this.global.mode === 'control_disabled') return 'text-green-600';
-        if (this.global.is_locked) return 'text-red-600';
-        if (this.global.mode === 'manual_lock') return 'text-red-600';
-        if (this.global.mode === 'manual_unlock') return 'text-yellow-600';
-        return 'text-green-600';
+        if (this.global.mode === 'no_user') return 'text-gray-400 dark:text-gray-500';
+        if (this.global.mode === 'control_disabled') return 'text-green-600 dark:text-green-400';
+        if (this.global.is_locked) return 'text-red-600 dark:text-red-400';
+        if (this.global.mode === 'manual_lock') return 'text-red-600 dark:text-red-400';
+        if (this.global.mode === 'manual_unlock') return 'text-yellow-600 dark:text-yellow-400';
+        return 'text-green-600 dark:text-green-400';
     },
 
     reasonText() {

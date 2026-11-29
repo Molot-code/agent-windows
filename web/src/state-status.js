@@ -139,13 +139,13 @@ export const StatusState = () => ({
     internetStatusColor() {
         if (this.isRdpUnknown() || !this.global.current_user
             || this.global.current_user === 'Нет активных сессий') {
-            return 'text-gray-600';
+            return 'text-gray-600 dark:text-gray-300';
         }
         if (this.global.mode !== "manual_unlock") {
-            if (this.internetExceeded()) return 'text-red-600';
-            if (this.global.internet_paused) return 'text-yellow-600';
+            if (this.internetExceeded()) return 'text-red-600 dark:text-red-400';
+            if (this.global.internet_paused) return 'text-yellow-600 dark:text-yellow-400';
         }
-        return 'text-green-600';
+        return 'text-green-600 dark:text-green-400';
     },
 
     async toggleInternetBlock() {

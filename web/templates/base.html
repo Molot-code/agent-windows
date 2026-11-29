@@ -8,6 +8,15 @@
     <script defer src="cdn-collapse.min.js"></script>    
     <script defer src="cdn.min.js"></script>
     <link href="tailwind.css" rel="stylesheet">
+    <script>
+        // Применяем тему ДО рендера (чтобы не мигало)
+        (function() {
+            var t = localStorage.getItem('theme');
+            if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     <script src="app.min.js"></script>
 
     <!-- Скрипт для принудительного сброса кэша и Service Worker внутри Tauri -->
@@ -35,14 +44,39 @@
             }
         })();
     </script>
-
     <style>
         button, a { touch-action: manipulation; }
         .pin-input { letter-spacing: 0.5em; text-align: center; font-size: 1.5rem; }
         [x-cloak] { display: none !important; }
+        .dual-range-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            pointer-events: auto;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2px solid #2563eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        .dual-range-thumb::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .dual-range-thumb::-moz-range-thumb {
+            pointer-events: auto;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2px solid #2563eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }    
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen text-sm sm:text-base" x-data="app" x-cloak @init="init()">
+<body class="bg-gray-100 dark:bg-gray-950 min-h-screen text-sm sm:text-base" x-data="app" x-cloak @init="init()">
     {% block content %}{% endblock %}
 </body>
 </html>

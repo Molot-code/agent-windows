@@ -18,6 +18,7 @@ import { LogsState } from './state-logs.js';
 import { ManualState } from './state-manual.js';
 import { ActivityState } from './state-activity.js';
 import { RefreshState } from './state-refresh.js';
+import { ThemeState } from './state-theme.js';
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('app', () => ({
@@ -32,6 +33,7 @@ document.addEventListener('alpine:init', () => {
         ...ManualState(),
         ...ActivityState(),
         ...RefreshState(),
+        ...ThemeState(),
         ...FormatHelpers(),
 
         tab: localStorage.getItem('activeTab') || 'status',
@@ -47,6 +49,7 @@ document.addEventListener('alpine:init', () => {
         pcBackUrl: new URLSearchParams(window.location.search).get('pc_back') || '',
 
         async loadData() {
+            this.initTheme();
             await this.loadSettings();
             await this.loadUsers();
 
