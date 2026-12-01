@@ -47,7 +47,7 @@
 
                         {# ---------- Остальные: метка над полем ---------- #}
                         <template x-if="s.value_type !== 'bool' && s.value_type !== 'int'">
-                            <div data-setting-key="{{ s.key | default('') }}">
+                            <div x-bind:data-setting-key="s.key">
                                 <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1"
                                     x-text="s.label"></label>
 

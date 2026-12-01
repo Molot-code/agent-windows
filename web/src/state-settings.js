@@ -6,7 +6,21 @@ export const SettingsState = () => ({
 
     async loadSettings() {
         try {
-            this.settings = await apiGet('/api/settings');
+            const data = await apiGet('/api/settings');
+            // Поле, в котором пользователь сейчас печатает, не перезаписываем:
+            // иначе введённое, но ещё не сохранённое значение будет потеряно.
+            const focused = document.activeElement;
+            if (focused && (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA')) {
+                const focusedKey = focused.closest('[data-setting-key]')?.dataset?.settingKey;
+                if (focusedKey) {
+                    const cur = this.settings.find(s => s.key === focusedKey);
+                    if (cur) {
+                        const next = data.find(s => s.key === focusedKey);
+                        if (next) next.value = cur.value;
+                    }
+                }
+            }
+            this.settings = data;
         } catch (e) {
             console.error('Ошибка загрузки настроек:', e);
         }

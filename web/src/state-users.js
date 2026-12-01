@@ -37,6 +37,13 @@ export const UsersState = () => ({
 
         this.loadingUserData = true;
         try {
+            // Поле, в котором пользователь сейчас печатает, не перезаписываем:
+            // иначе введённое, но ещё не сохранённое значение будет потеряно.
+            const focused = document.activeElement;
+            const focusedField = focused && focused.dataset
+                ? focused.closest('[data-field]')?.dataset?.field
+                : null;
+
             const [todayData, schedData] = await Promise.all([
                 apiGet(`/api/today/${this.selectedUser}`),
                 apiGet(`/api/schedule/${this.selectedUser}`),
@@ -58,12 +65,30 @@ export const UsersState = () => ({
                 screen_time: todayData.current_screen_time || 0,
                 internet_time: todayData.current_internet_time || 0
             };
+
+            // Слайдеры «Сегодня» — :value без x-model: если поле в фокусе,
+            // не синхронизируем модель (иначе :value перезапишет ввод).
+            if (focusedField !== 'today-start') {
+                this.today.start_min = this.timeToMins(todayData.start_time || '08:00');
+            }
+            if (focusedField !== 'today-end') {
+                this.today.end_min = this.timeToMins(todayData.end_time || '20:00');
+            }
             this._prevTodayLimitMin = this.today.limit_min;
             this._prevTodayExtraMin = this.today.extra_min;
             this._prevTodayInternetExtraMin = this.today.internet_extra_min;
 
             // 2. Расписание
             if (schedData.schedule && Array.isArray(schedData.schedule)) {
+                // Слайдеры «Ежедневно» — :value без x-model: если поле в фокусе,
+                // не синхронизируем модель (иначе :value перезапишет ввод).
+                if (focusedField !== 'daily-start') {
+                    this.dailySchedule.start_min = this.timeToMins(this.dailySchedule.start_time);
+                }
+                if (focusedField !== 'daily-end') {
+                    this.dailySchedule.end_min = this.timeToMins(this.dailySchedule.end_time);
+                }
+
                 this.weekDays = schedData.schedule.map(day => ({
                     name: this.getWeekDayName(day.day_of_week),
                     day_of_week: day.day_of_week,

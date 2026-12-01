@@ -82,7 +82,31 @@
                         x-html="modeLabelHtml()"></a>
                     <div x-show="global.mode === 'manual_unlock' && !isSchedulePending()"
                         class="text-sm text-gray-900 dark:text-gray-200 mt-1">
-                        ⚠️ все ограничения сняты, экранное время не считается
+                        ⚠️ все ограничения сняты
+                    </div>
+                </div>
+
+                {# ===== Счётчик экранного времени ===== #}
+                <div>
+                    <span class="text-gray-500 dark:text-gray-400 block text-xs uppercase">Экран</span>
+                    <div class="font-medium flex items-center gap-1.5 flex-wrap">
+                        <span class="inline-block w-3.5 text-center" :class="screenTimerRunning() ? '' : 'opacity-70'"
+                              x-text="screenTimerRunning() ? '🟢' : '⏸'"></span>
+                        <span x-text="formatMinutes(activeToday.screen_time)"></span>
+                        <span class="text-gray-400 dark:text-gray-500">/</span>
+                        <span x-text="formatMinutes(effectiveLimitSec('screen'))"></span>
+                    </div>
+                </div>
+
+                {# ===== Счётчик интернет-времени ===== #}
+                <div>
+                    <span class="text-gray-500 dark:text-gray-400 block text-xs uppercase">Интернет</span>
+                    <div class="font-medium flex items-center gap-1.5 flex-wrap">
+                        <span class="inline-block w-3.5 text-center" :class="internetTimerRunning() ? '' : 'opacity-70'"
+                              x-text="internetTimerRunning() ? '🟢' : '⏸'"></span>
+                        <span x-text="formatMinutes(activeToday.internet_time)"></span>
+                        <span class="text-gray-400 dark:text-gray-500">/</span>
+                        <span x-text="formatMinutes(effectiveLimitSec('internet'))"></span>
                     </div>
                 </div>
 

@@ -97,6 +97,25 @@ export const StatusState = () => ({
         return limit > 0 && this.activeToday.internet_time >= limit;
     },
 
+    // ===== Счётчики времени (вкладка Статус) =====
+    // Экранное время идёт только в режиме «По расписанию»:
+    // в ручном режиме, при блокировке и вне расписания сервис его не считает
+    // (см. service.rs::handle_background_tick).
+    screenTimerRunning() {
+        return this.global.mode === 'scheduled'
+            && !this.global.is_locked
+            && !this.global.session_locked;
+    },
+
+    // Интернет-время идёт, если нет паузы, не manual_unlock (все ограничения сняты)
+    // и лимит не исчерпан (см. service.rs::process_screen_time_procedure).
+    internetTimerRunning() {
+        if (this.global.mode !== 'scheduled') return false;
+        if (this.global.is_locked || this.global.session_locked) return false;
+        if (this.global.internet_paused) return false;
+        return !this.internetExceeded();
+    },
+
     // Кнопка «Заблокировать/Разблокировать интернет» видима, когда:
     // - нет блокировки экрана (интернет и так блокируется вместе с экраном),
     // - не ручной режим (manual_lock / manual_unlock) — интернет и так управляется,

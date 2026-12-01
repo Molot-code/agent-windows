@@ -193,6 +193,25 @@ export const RefreshState = () => ({
         this._resumePoll = setInterval(() => {
             this._now = Date.now();
             this.maybeRefresh('poll');
+            this.pollSlowData();
         }, RESUME_POLL_MS);
+    },
+
+    // ===== Медленное обновление данных настроек =====
+    // Статус (loadGlobal) тикает каждые 5 сек, а «тяжёлые» данные —
+    // настройки, лимиты/расписание, активность — раз в 30 сек (6 тиков),
+    // чтобы не обваливать поля, в которые пользователь вводит значение.
+    // Если поле сейчас в фокусе — его данные НЕ перезаписываем.
+    _slowPollTick: 0,
+
+    pollSlowData() {
+        this._slowPollTick++;
+        if (this._slowPollTick % 6 !== 0) return;
+        if (document.visibilityState !== 'visible') return;
+        this.loadSettings();
+        if (this.selectedUser) {
+            this.loadUserData();
+            this.loadActivityLog();
+        }
     },
 });

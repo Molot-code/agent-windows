@@ -1,5 +1,5 @@
 {# partials/time_range_slider.html #}
-{% macro time_range_slider(start_model, end_model, label, icon="🕒", accent="blue", on_change="") %}
+{% macro time_range_slider(start_model, end_model, label, icon="🕒", accent="blue", on_change="", field="") %}
 {#
   start_model: переменная Alpine для начала в минутах (0..1440, например "schedule.start_min")
   end_model:   переменная Alpine для конца в минутах (0..1440, например "schedule.end_min")
@@ -7,6 +7,7 @@
   icon:        эмодзи
   accent:      "blue" | "green" | "indigo"
   on_change:   JS-выражение при изменении (например "saveSchedule()")
+  field:       опциональный идентификатор (например "today-start") — по нему loadUserData() понимает, какое поле в фокусе, и не перезаписывает его при фоновом обновлении
 #}
 
 {%- if accent == "green" -%}
@@ -56,6 +57,7 @@
             <span class="text-xs text-gray-400 dark:text-gray-500">С</span>
             <input type="time"
                    step="60"
+                   {% if field %}data-field="{{ field }}"{% endif %}
                    :value="minsToTime({{ start_model }})"
                    @change="
                        let v = timeToMins($event.target.value);
@@ -72,6 +74,7 @@
             <span class="text-xs text-gray-400 dark:text-gray-500">До</span>
             <input type="time"
                    step="60"
+                   {% if field %}data-field="{{ field }}-end"{% endif %}
                    :value="{{ end_model }} === 1440 ? '23:59' : minsToTime({{ end_model }})"
                    @change="
                        let v = $event.target.value === '23:59' ? 1440 : timeToMins($event.target.value);
