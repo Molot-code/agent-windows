@@ -115,6 +115,11 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        // true на тач-устройствах (мобильные, планшеты), false на десктопе
+        isCoarsePointer() {
+            return window.matchMedia('(pointer: coarse)').matches;
+        },
+
         goToUsersTab() {
             this.switchTab('users');
         },

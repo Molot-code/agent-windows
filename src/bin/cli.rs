@@ -157,6 +157,52 @@ fn main() {
             let _ = native_lock::unlock_screen();
         }
 
+        // 🆕 Проверка PIN-кода родителя из деинсталлятора.
+        // Коды выхода:
+        //   0 — PIN верный
+        //   1 — PIN неверный
+        //   2 — ошибка (нет аргумента, БД недоступна, PIN в БД пуст)
+        "check-pin" => {
+            let Some(input_pin) = args.get(2) else {
+                log_warn!("[CLI] check-pin: не передан PIN");
+                std::process::exit(2);
+            };
+
+            // Открываем БД в том же log_dir, что и служба
+            let db = match AppDb::new(&config.paths.log_dir) {
+                Ok(db) => db,
+                Err(e) => {
+                    log_error!("[CLI] check-pin: не удалось открыть БД: {}", e);
+                    std::process::exit(2);
+                }
+            };
+
+            let stored_pin = match db.get_setting("admin_pin") {
+                Ok(Some(pin)) => pin,
+                Ok(None) => {
+                    log_warn!("[CLI] check-pin: PIN в БД не найден");
+                    std::process::exit(2);
+                }
+                Err(e) => {
+                    log_error!("[CLI] check-pin: ошибка чтения PIN: {}", e);
+                    std::process::exit(2);
+                }
+            };
+
+            if stored_pin.is_empty() {
+                log_warn!("[CLI] check-pin: PIN пуст (не задан)");
+                std::process::exit(2);
+            }
+
+            if input_pin == &stored_pin {
+                log_debug!("[CLI] check-pin: PIN верный");
+                std::process::exit(0);
+            } else {
+                log_debug!("[CLI] check-pin: PIN неверный");
+                std::process::exit(1);
+            }
+        }
+
         _ => {
             log_warn!("Неизвестная команда: {}", args[1]);
         }

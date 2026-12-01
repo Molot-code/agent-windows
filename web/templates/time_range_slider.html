@@ -85,8 +85,8 @@
         </div>
     </div>
 
-    {# Dual Range Slider (шаг 15 мин) #}
-    <div class="relative h-6 flex items-center select-none z-0">
+    {# Dual Range Slider (шаг 15 мин) — только на десктопе #}
+    <div x-show="!isCoarsePointer()" class="relative h-6 flex items-center select-none z-0">
         
         {# Серая подложка всей шкалы #}
         <div class="absolute w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
@@ -115,8 +115,8 @@
                class="dual-range-thumb absolute w-full appearance-none bg-transparent pointer-events-none z-30">
     </div>
 
-    {# Шкала меток времени снизу #}
-    <div class="flex justify-between mt-1 text-[11px] text-gray-400 tabular-nums">
+    {# Шкала меток времени снизу — только на десктопе #}
+    <div x-show="!isCoarsePointer()" class="flex justify-between mt-1 text-[11px] text-gray-400 tabular-nums">
         <span>00:00</span>
         <span>06:00</span>
         <span>12:00</span>
