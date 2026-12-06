@@ -1,5 +1,5 @@
 {% macro logs() %}
-<div x-show="tab === 'logs'" class="space-y-4" x-transition>
+<div x-show="tab === 'logs'" class="space-y-2" x-transition>
     <div class="flex gap-2 flex-wrap items-center">
         <select x-model="logsDate" @change="loadLogs()" class="p-2 border rounded text-sm bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-100">
             <template x-for="d in logsDates" :key="d">
@@ -28,7 +28,7 @@
         </button>
     </div>
 
-    <pre class="bg-gray-900 text-green-400 text-xs p-4 rounded overflow-auto max-h-[60vh] min-h-[200px]"
+    <pre class="card p-4 my-2 bg-gray-900 text-green-400 text-xs rounded overflow-auto max-h-[60vh] min-h-[200px]"
         x-text="logsContent || 'Загрузка...'"></pre>
 </div>
 {% endmacro %}

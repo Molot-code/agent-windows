@@ -1,10 +1,10 @@
 {# partials/tabs/users.html #}
 {% macro users() %}
-<div x-show="tab === 'users'" class="space-y-4" x-transition>
+<div x-show="tab === 'users'" class="space-y-2" x-transition>
 
     {# Карточка выбора пользователя: sticky под вкладками (top задаёт state-scroll.js).
        При прокрутке схлопывается верх (заголовок + тумблер), виден только сабселект. #}
-    <div class="sticky z-10 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-blue-500"
+    <div class="my-2 sticky z-10 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-blue-500"
          :style="{ top: (tabsHeight + tabsTopOffset) + 'px' }">
         {# Схлопываемая верхняя часть: заголовок + тумблер «Включен» #}
         <div class="overflow-hidden transition-all duration-300"
@@ -51,9 +51,9 @@
 
     {# Блоки настроек #}
     <template x-if="selectedUser && users.find(u => u.sid === selectedUser)?.is_control_enabled">
-        <div class="space-y-4">
+        <div class="space-y-2">
             {# ===== Блок «Активность» ===== #}
-            <div class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-purple-500">
+            <div class="my-2 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-purple-500">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-sm sm:text-base md:text-lg font-bold text-gray-800 dark:text-gray-100">
                         📈 Активность за <span x-text="activityDateHeader()"></span>
@@ -235,7 +235,7 @@
             </div>
 
             {# ===== Блок «Сегодня» ===== #}
-            <div id="schedule-anchor" class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-green-500 scroll-mt-4">
+            <div id="schedule-anchor" class="my-2 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-green-500 scroll-mt-4">
                 {# Возврат в режим расписания (если у пользователя активен ручной режим) #}
                 <div x-show="selectedUser && today.mode && (today.mode.startsWith('manual') || today.mode === 'not_accepted')"
                     :class="isSchedulePending() ? 'mb-4 p-3 bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-800 rounded' : 'mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded'">
@@ -302,7 +302,7 @@
             </div>
 
             {# ===== Расписание на неделю ===== #}
-            <div class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-orange-500">
+            <div class="my-2 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-orange-500">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-sm sm:text-base md:text-lg font-bold text-gray-800 dark:text-gray-100">
                         📆 Расписание на неделю

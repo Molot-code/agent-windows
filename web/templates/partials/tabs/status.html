@@ -1,10 +1,10 @@
 {% import "partials/progress_block.html" as progress %}
 
 {% macro status() %}
-<div x-show="tab === 'status'" class="space-y-4" x-transition>
+<div x-show="tab === 'status'" class="space-y-2" x-transition>
 
     {# ===== Карточка состояния системы ===== #}
-    <div class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4"
+    <div class="my-2 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4"
         :class="{
             'border-green-500': global.mode === 'scheduled' && !global.is_locked && !isRdpUnknown(),
             'border-red-500': global.is_locked && !isRdpUnknown(),
@@ -134,7 +134,7 @@
     </div>
 
     {# ===== Панель управления (скрываем при RDP) ===== #}
-    <div class="bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-purple-500"
+    <div class="my-2 bg-white dark:bg-gray-900 p-3 sm:p-4 md:p-6 rounded-lg shadow border-l-4 border-l-purple-500"
         x-show="(global.mode !== 'control_disabled') && (global.current_user && global.current_user !== 'Нет активных сессий') && !isRdpUnknown()">
         <h2 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">🎛️ Управление</h2>
 

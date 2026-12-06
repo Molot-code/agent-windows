@@ -1,8 +1,8 @@
 {# partials/tabs/global.html #}
 {% macro global_settings() %}
-<div x-show="tab === 'global'" class="space-y-3" x-transition>
+<div x-show="tab === 'global'" class="space-y-2" x-transition>
     <template x-for="cat in groupedSettings()" :key="cat.name">
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow border-l-4 p-2.5 sm:p-3 md:p-4"
+        <div class="my-2 bg-white dark:bg-gray-900 rounded-lg shadow border-l-4 p-2.5 sm:p-3 md:p-4"
              :class="{
                  'border-l-gray-400': cat.name === 'general',
                  'border-l-yellow-500': cat.name === 'notifications',
