@@ -22,6 +22,7 @@ export const ScheduleState = () => ({
     onTodayStartMinChanged() {
         if (this.today.start_min > this.today.end_min) this.today.start_min = this.today.end_min;
         this.today.start_time = this.minsToTime(this.today.start_min);
+        this.today.end_time = this.minsToTime(this.today.end_min);
         this.saveToday();
     },
 
