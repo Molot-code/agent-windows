@@ -1,5 +1,5 @@
 #define MyAppName "Parental Control"
-#define MyAppVersion "0.8"
+#define MyAppVersion "0.8.1"
 #define MyAppPublisher "Molot"
 #define MyAppExeName "ParentalControlSvc.exe"
 ; Точное системное имя из вашего файла config.toml ("ParentalControlSvc")

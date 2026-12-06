@@ -32,7 +32,12 @@ Rust (2021, Windows x64): `axum` 0.8, `rusqlite` (SQLite WAL), `minijinja`, `tok
 | `db/impls/settings.rs` | `get_setting`, `set_setting`, `get_state`, `set_state`, `apply_lock_status`, `apply_internet_block`. |
 | `db/impls/users.rs` | Пользователи + `cleanup_stale_users` (ставит `is_active=0`). |
 | `db/impls/schedule.rs`, `limits.rs`, `usage.rs` | `weekly_schedule`, `daily_limits`, `daily_usage`/`lock_events`/`activity_log`. |
-| `policy.rs` | `evaluate_access`, `should_lock`, `calculate_time_to_event`, `do_sync_user_access`. |
+| `policy.rs` | `evaluate_access`, `should_lock`, `calculate_time_to_event`, `do_sync_user_access`, `is_access_allowed`. **⚠️ Технический долг:** `do_sync_user_access` пишет `lock_status` напрямую через `db.set_state()` — нужно рефакторить на `db.apply_lock_status()`. |
+| `activity.rs` | `current_state` — определение текущего состояния для activity log. |
+| `discovery.rs` | UDP broadcast listener для обнаружения агентов в сети. |
+| `mode.rs` | `get_current_mode` — режим работы (Local/Cloud). |
+| `scheduler.rs` | `sync_watchdog_task` — синхронизация задачи в Windows Task Scheduler. |
+| `tray_ui.rs` | `PopupData` — данные для popup трея, отрисовка UI. |
 | `api/router.rs` | Сборка `Router` (только `.route()` + группы middleware). |
 | `api/server.rs` | `start_api_server`: токены, шаблоны, статика, bind, serve. |
 | `api/auth.rs` | `AuthLevel`, middleware `require_auth`/`require_admin`. |
@@ -108,7 +113,7 @@ web/templates/ ← HTML (рендерит minijinja)
 | Задача | Файл |
 |---|---|
 | Блокировка экрана | `src/bin/service.rs::apply_lock_state`, `enforce_lock_procedure` |
-| Политика доступа | `src/policy.rs::check_screen_time_policy`, `should_lock` |
+| Политика доступа | `src/policy.rs::check_screen_time_policy`, `should_lock`, `do_sync_user_access` (⚠️ пишет `lock_status` напрямую — техдолг) |
 | Новое поле в TodayLimit | `src/types.rs::TodayLimit` → `src/db/impls/limits.rs` → `src/api/dto.rs` |
 | Новый эндпоинт | `src/api/handlers/*.rs` + `src/api/router.rs` |
 | Блокировка интернета | `src/firewall.rs` + `src/bin/service.rs::apply_lock_state` |
@@ -120,7 +125,7 @@ web/templates/ ← HTML (рендерит minijinja)
 | Поле в UI (верстка) | `web/templates/index.html` / `partials/*.html` |
 | Activity log (запись) | `src/db/impls/usage.rs::log_activity` + вызовы в `src/bin/service.rs`, `src/api/handlers/control.rs` |
 | Activity log (график UI) | `web/src/state-activity.js` |
-| Смена `state` в графике | `src/activity.rs::current_state` (уточнить: `src/bin/activity.rs` или `src/activity.rs`) |
+| Смена `state` в графике | `src/activity.rs::current_state` |
 | Логи (чтение) | `src/api/handlers/web.rs::list_log_dates`, `get_logs` |
 | Стили (Tailwind) | `web/src/input.css` → `web/static/tailwind.css` |
 | Сборка бандла | `web/src/app.js` → `web/static/app.min.js` |
@@ -152,7 +157,8 @@ web/templates/ ← HTML (рендерит minijinja)
 - Не добавлять SQL DDL вне `src/db/schema.rs`.
 - Не дублировать `check_auth` в хендлерах — только middleware.
 - Не создавать `Router::new()` вне `src/api/router.rs`.
-- Не писать в `system_state` из API-хендлеров (кроме `internet_blocked`, `lock_status`) — зона `src/bin/service.rs`.
+- Не писать в `system_state` из API-хендлеров (кроме `internet_blocked`, `lock_status`) — зона `src/bin/service.rs`. **Исключение:** `api/handlers/control.rs::toggle_user_control` пишет `lock_status` при отключении контроля активного пользователя (временно, до рефакторинга).
+- **Не писать в `system_state` из `policy.rs`** — использовать `db.apply_lock_status()` вместо прямого `db.set_state("lock_status", ...)`.
 - Не менять сигнатуры публичных методов `AppDb` без обновления вызовов (`rusqlite::Result<...>`).
 - **Не править `web/static/app.min.js` и `web/static/tailwind.css` руками** — перезаписываются сборкой.
 - **Не класть исходники в `web/static/`** и **артефакты в `web/src/`**.
@@ -176,6 +182,14 @@ web/templates/ ← HTML (рендерит minijinja)
 - `pnpm run lint` — проверка JS и HTML через ESLint.
 - Логи: `C:\ProgramData\ParentalControl\logs\YYYY-MM-DD\{service|agent_cli|agent_tray|debug|error}.log`.
 - БД и токены: `C:\ProgramData\ParentalControl\{data.db|api_token.txt|tray_token.txt}`.
+
+## Версия приложения
+
+**Версия хранится в двух местах** (Inno Setup не может читать Cargo.toml напрямую):
+- `Cargo.toml` → `version = "X.Y.Z"` (строка 3)
+- `installer/setup.iss` → `#define MyAppVersion "X.Y.Z"` (строка 2)
+
+**При релизе обновлять обе!** Рекомендация: использовать `cargo release` или скрипт, который синхронизирует версию.
 
 ## Что где подробнее
 
