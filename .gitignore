@@ -4,3 +4,4 @@ web/static/
 /.task
 PktMon.etl
 
+installer/output/ParentalControlSetup.exe
