@@ -30,10 +30,10 @@ const SETTINGS_REFRESH_SEC: u64 = 180;
 
 static LAST_STATUS: OnceLock<Mutex<Option<Status>>> = OnceLock::new();
 
-/// 🆕 Идентификатор события, для которого уже показывали авто-popup.
-/// Хранит строку вида "kind:event_at_minute" — чтобы не спамить
-/// при каждом обновлении статуса, но показать заново для нового события.
-static LAST_WARNED_EVENT: OnceLock<Mutex<Option<String>>> = OnceLock::new();
+/// 🆕 Абсолютное время события (в минутах от epoch), для которого уже показывали авто-popup.
+/// Хранит event_at_minute — чтобы не спамить при каждом обновлении статуса,
+/// но показать заново для нового события (отличного времени наступления).
+static LAST_WARNED_EVENT_AT_MIN: OnceLock<Mutex<Option<u64>>> = OnceLock::new();
 
 // ===== Status =====
 
@@ -307,15 +307,14 @@ enum UserEvent {
 
 // ===== Авто-показ popup =====
 
-/// 🆕 Стабильный идентификатор события. Округляем время наступления до минуты,
-/// чтобы при дрожании `minutes` между опросами не считать событие «новым».
-fn event_id(tt: &TimeToEvent) -> String {
+/// 🆕 Вычисляет абсолютное время события в минутах от epoch.
+/// Используется для дедупликации popup — не показывать повторно для того же времени.
+fn event_at_minute(tt: &TimeToEvent) -> u64 {
     let now_sec = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let event_at_min = (now_sec + tt.minutes as u64 * 60) / 60;
-    format!("{}:{}", tt.kind, event_at_min)
+    (now_sec + tt.minutes as u64 * 60) / 60
 }
 
 /// 🆕 Проверяет, не пора ли автоматически показать popup, и показывает его.
@@ -346,30 +345,31 @@ fn maybe_show_warning_popup(
         return false;
     }
 
-    let id = event_id(tt);
-    let warned = LAST_WARNED_EVENT.get_or_init(|| Mutex::new(None));
+    let event_min = event_at_minute(tt);
+    let warned = LAST_WARNED_EVENT_AT_MIN.get_or_init(|| Mutex::new(None));
     let already = {
         let guard = match warned.lock() {
             Ok(g) => g,
             Err(_) => return false,
         };
-        guard.as_deref() == Some(id.as_str())
+        guard.as_ref() == Some(&event_min)
     };
     if already {
         return false;
     }
 
     log_info!(
-        "[auto-popup] событие '{}' через {} мин (порог {} сек) — показываю панель",
+        "[auto-popup] событие '{}' через {} мин (порог {} сек, event_at_min={}) — показываю панель",
         tt.kind,
         tt.minutes,
-        warn_sec
+        warn_sec,
+        event_min
     );
 
     show_popup(client, &env.api_base, &env.token_file);
 
     if let Ok(mut guard) = warned.lock() {
-        *guard = Some(id);
+        *guard = Some(event_min);
     }
     true
 }
@@ -549,8 +549,8 @@ fn main() {
     log_debug!("[main] event_loop создан");
 
     LAST_STATUS.set(Mutex::new(None)).ok();
-    LAST_WARNED_EVENT.set(Mutex::new(None)).ok();
-    log_debug!("[main] LAST_STATUS / LAST_WARNED_EVENT инициализированы");
+    LAST_WARNED_EVENT_AT_MIN.set(Mutex::new(None)).ok();
+    log_debug!("[main] LAST_STATUS / LAST_WARNED_EVENT_AT_MIN инициализированы");
 
     let tray_menu = Menu::new();
     let item_open = MenuItem::new("🌐 Открыть панель", true, None);
