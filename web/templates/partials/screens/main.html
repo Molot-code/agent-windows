@@ -20,17 +20,17 @@
             ⬇️
         </div>
     </div>
-    {# Шапка + вкладки (sticky при скролле) #}
-    <div class="sticky top-0 z-20 bg-gray-50 dark:bg-gray-950 pb-4">
+    {# Шапка (заголовок) — при скролле уезжает вверх #}
+    <div class="mb-1 sm:mb-6">
         {{ header.header() }}
+    </div>
 
-        {# Вкладки #}
-        <div class="flex border-b dark:border-gray-700 bg-white dark:bg-gray-900 rounded-t-lg overflow-hidden">
+    {# Вкладки — sticky: остаются видимыми при скролле (top-[8px] оставляет 8px сверху) #}
+    <div id="tabs-bar" class="sticky top-[8px] z-20 bg-white dark:bg-gray-900 rounded-t-lg overflow-hidden flex border-b dark:border-gray-700">
         {{ header.tab_button("status", "Статус", "📊") }}
         {{ header.tab_button("users", "Пользователи", "👥") }}
         {{ header.tab_button("global", "Настройки", "⚙️") }}
         {{ header.tab_button("logs", "Логи", "📜") }}
-        </div>
     </div>
 
     {{ tab_status.status() }}

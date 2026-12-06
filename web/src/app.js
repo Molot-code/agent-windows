@@ -19,6 +19,7 @@ import { ManualState } from './state-manual.js';
 import { ActivityState } from './state-activity.js';
 import { RefreshState } from './state-refresh.js';
 import { ThemeState } from './state-theme.js';
+import { ScrollState } from './state-scroll.js';
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('app', () => ({
@@ -34,6 +35,7 @@ document.addEventListener('alpine:init', () => {
         ...ActivityState(),
         ...RefreshState(),
         ...ThemeState(),
+        ...ScrollState(),
         ...FormatHelpers(),
 
         tab: localStorage.getItem('activeTab') || 'status',
@@ -63,6 +65,7 @@ document.addEventListener('alpine:init', () => {
 
             this.initResumeListeners(); // один раз: poll + триггеры просыпания WebView
             this.initSliderHideObserver(); // прячет ползунки под sticky-шапкой (мобильные WebView)
+            this.initScrollListeners(); // sticky-панели: карточка пользователя сжимается при скролле
         },
 
         // На мобильных WebView нативные <input type="range"> рендерятся поверх CSS-элементов,
